@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { findUser, publicUser, readDb, readUserDb, writeDb } from '../store.js';
 import { authRequired } from '../middleware.js';
 import { jwtSecret } from '../secret.js';
-import { verifyGoogleCredential } from '../google.js';
+import { verifyGoogleAccessToken, verifyGoogleCredential } from '../google.js';
 
 const router = Router();
 const makeToken = (user) => jwt.sign({ sub: user.id }, jwtSecret(), { expiresIn: '7d' });
@@ -42,7 +42,7 @@ router.post('/login', async (req, res) => {
 // password account is linked to it, so the student keeps all their data.
 router.post('/google', async (req, res) => {
   let info;
-  try { info = await verifyGoogleCredential(req.body?.credential); }
+  try { info = req.body?.accessToken ? await verifyGoogleAccessToken(req.body.accessToken) : await verifyGoogleCredential(req.body?.credential); }
   catch (error) { return res.status(error.status || 401).json({ message: error.message }); }
   const db = await readDb();
   let user = db.users.find((item) => item.googleId === info.sub) || db.users.find((item) => item.email === info.email);

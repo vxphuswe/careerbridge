@@ -180,3 +180,27 @@ test('v6 API: Google sign-in links accounts, technical test replaces ratings, st
     delete process.env.GOOGLE_CLIENT_ID;
   }
 });
+
+test('Google sign-in also accepts an access token from the custom button', async () => {
+  process.env.GOOGLE_CLIENT_ID = 'client-xyz.apps.googleusercontent.com';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith('https://oauth2.googleapis.com/tokeninfo?access_token=')) return new Response(JSON.stringify({ aud: process.env.GOOGLE_CLIENT_ID, sub: 'g-77', email: 'mai@gmail.com', email_verified: 'true', expires_in: '3500' }), { status: 200 });
+    if (u.startsWith('https://www.googleapis.com/oauth2/v3/userinfo')) return new Response(JSON.stringify({ name: 'Mai', picture: 'https://example.com/p.png' }), { status: 200 });
+    return realFetch(url);
+  };
+  try {
+    const res = await call(api, 'POST', '/api/auth/google', { body: { accessToken: 'a'.repeat(40) } });
+    assert.equal(res.status, 201);
+    const { user } = await res.json();
+    assert.equal(user.email, 'mai@gmail.com');
+    assert.equal(user.name, 'Mai');
+    globalThis.fetch = async (url) => (String(url).includes('tokeninfo') ? new Response(JSON.stringify({ aud: 'someone-else', sub: 'x', email: 'x@gmail.com', email_verified: 'true', expires_in: '3500' }), { status: 200 }) : new Response('{}', { status: 200 }));
+    const bad = await call(api, 'POST', '/api/auth/google', { body: { accessToken: 'b'.repeat(40) } });
+    assert.equal(bad.status, 401, 'tokens issued to another app are refused');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.GOOGLE_CLIENT_ID;
+  }
+});
