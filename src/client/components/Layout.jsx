@@ -7,6 +7,10 @@ import { usePlan, useScrolled } from '../hooks';
 import { getInitials } from '../lib/format';
 import { EASE, spring } from '../lib/motion';
 import { ErrorBoundary } from './ui';
+import HolidayVisitor from './HolidayVisitor';
+import { celebrate } from './Celebration';
+import { useEffect } from 'react';
+import { storage } from '../lib/api';
 
 export function Brand({ to = '/dashboard' }) {
   return <NavLink to={to} className="brand" aria-label="CareerBridge">
@@ -52,7 +56,24 @@ export function StreakPill() {
   </NavLink>;
 }
 
+// Streak milestones (3, 7, 14, 30, 60, 100 days) get a celebration once.
+function useStreakCelebration() {
+  const { plan } = usePlan();
+  const { user } = useAuth();
+  const { L } = useLanguage();
+  const s = plan?.streak;
+  useEffect(() => {
+    if (!s?.doneToday || !user) return;
+    if (![3, 7, 14, 30, 60, 100].includes(s.current)) return;
+    const key = `careerbridge_streak_${user.id}_${s.current}`;
+    if (storage.get(key)) return;
+    storage.set(key, plan.today);
+    celebrate({ icon: '🔥', big: true, title: L(`Chuỗi lửa ${s.current} ngày!`, `${s.current}-day streak!`), text: L('Bạn học đều đặn thật tuyệt. Giữ lửa tiếp nhé!', 'Amazing consistency. Keep the fire going!') });
+  }, [s?.current, s?.doneToday, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export default function AppLayout() {
+  useStreakCelebration();
   const { user, logout } = useAuth();
   const { L } = useLanguage();
   const navigate = useNavigate();
@@ -114,6 +135,7 @@ export default function AppLayout() {
       </main>
     </div>
 
+    <HolidayVisitor />
     <nav className="tabbar no-print" aria-label={L('Điều hướng nhanh', 'Quick navigation')}>
       {mobileItems.map(({ to, short, icon: Icon }) => <NavLink key={to} to={to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
         {({ isActive }) => <>

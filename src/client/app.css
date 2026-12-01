@@ -922,17 +922,17 @@ a.hero-gauge:hover { transform: translateY(-2px); }
 @keyframes xm-aurora { from { opacity: .5; transform: translateX(-20px) skewX(-4deg); } to { opacity: 1; transform: translateX(20px) skewX(4deg); } }
 .scene.xmas .xm-santa { animation: xm-fly 20s linear infinite; }
 @keyframes xm-fly { 0% { transform: translate(700px, 330px) rotate(-6deg); } 50% { transform: translate(270px, 262px) rotate(-3deg); } 100% { transform: translate(-260px, 230px) rotate(2deg); } }
-.scene.xmas .xm-bob { animation: xm-bob 2.2s ease-in-out infinite; }
+.scene.xmas .xm-bob, .visitor-santa .xm-bob { animation: xm-bob 2.2s ease-in-out infinite; }
 @keyframes xm-bob { 50% { transform: translateY(-6px); } }
-.scene.xmas .xm-gallop { transform-box: fill-box; transform-origin: top center; animation: xm-gallop .45s ease-in-out infinite alternate; }
+.scene.xmas .xm-gallop, .visitor-santa .xm-gallop { transform-box: fill-box; transform-origin: top center; animation: xm-gallop .45s ease-in-out infinite alternate; }
 @keyframes xm-gallop { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
-.scene.xmas .xm-nose { animation: xm-nose 1s ease-in-out infinite; }
+.scene.xmas .xm-nose, .visitor-santa .xm-nose { animation: xm-nose 1s ease-in-out infinite; }
 @keyframes xm-nose { 50% { fill: #ff8a8a; } }
-.scene.xmas .xm-wave { transform-box: fill-box; transform-origin: bottom left; animation: xm-wave 1.4s ease-in-out infinite alternate; }
+.scene.xmas .xm-wave, .visitor-santa .xm-wave { transform-box: fill-box; transform-origin: bottom left; animation: xm-wave 1.4s ease-in-out infinite alternate; }
 @keyframes xm-wave { to { transform: rotate(-22deg); } }
-.scene.xmas .xm-trail { animation: xm-trail 1.2s ease-in-out infinite; }
+.scene.xmas .xm-trail, .visitor-santa .xm-trail { animation: xm-trail 1.2s ease-in-out infinite; }
 @keyframes xm-trail { 50% { opacity: .2; } }
-.scene.xmas .xm-arm { transform-box: fill-box; transform-origin: bottom left; animation: xm-wave 1.8s ease-in-out infinite alternate; }
+.scene.xmas .xm-arm, .visitor-santa .xm-arm { transform-box: fill-box; transform-origin: bottom left; animation: xm-wave 1.8s ease-in-out infinite alternate; }
 .scene.xmas .xm-star { animation: sc-twinkle-bulb 2.2s ease-in-out infinite; }
 .scene.xmas .xm-window { animation: xm-window 7s ease-in-out infinite; }
 @keyframes xm-window { 0%, 100% { opacity: 1; } 48% { opacity: 1; } 55% { opacity: .35; } 70% { opacity: 1; } }
@@ -1078,3 +1078,49 @@ a.hero-gauge:hover { transform: translateY(-2px); }
   .card, .kpi { box-shadow: none; break-inside: avoid; }
   .g-main, .g-side, .g-2 { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Celebrations ---------- */
+.celebration { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none; }
+.celebration-card { pointer-events: auto; position: relative; display: grid; justify-items: center; gap: 6px; min-width: 260px; max-width: min(360px, 88vw); padding: 22px 26px 20px; border-radius: 22px; text-align: center;
+  background: var(--surface, #fff); border: 1px solid var(--line, #e7e2dc); box-shadow: 0 30px 80px -20px rgba(20, 16, 30, 0.45); }
+.celebration-card b { font-size: 1.25rem; letter-spacing: -0.01em; }
+.celebration-card span:not(.celebration-icon) { color: var(--muted, #6b6560); font-size: 0.92rem; line-height: 1.45; }
+.celebration-icon { font-size: 2.8rem; line-height: 1; display: inline-block; }
+.celebration-close, .visitor-close { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 0; background: transparent; color: var(--muted, #6b6560); cursor: pointer; }
+.celebration-close:hover, .visitor-close:hover { background: rgba(0, 0, 0, 0.06); }
+.confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.confetti-piece { position: absolute; left: 0; top: 0; background: var(--c); border-radius: 2px; opacity: 0; animation: cb-burst 2.6s cubic-bezier(.15,.7,.35,1) forwards; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.confetti-piece.circle { border-radius: 50%; }
+.confetti-piece.flake { background: none; color: var(--c); text-shadow: 0 0 6px rgba(160, 210, 255, 0.9); }
+.confetti-piece.envelope { border-radius: 2px; box-shadow: inset 0 0 0 1.5px #ffd166; }
+@keyframes cb-burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
+  35% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--rot) * 0.5)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + var(--fall))) rotate(var(--rot)) scale(0.9); }
+}
+
+/* ---------- Holiday visitor: Santa flyby + falling gift ---------- */
+.visitor { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.visitor-santa { position: absolute; top: 9vh; left: 0; width: 300px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); animation: cb-fly 2.8s cubic-bezier(.45,.05,.55,.95) forwards; }
+@keyframes cb-fly {
+  0% { transform: translate(110vw, 6vh) rotate(-4deg); }
+  50% { transform: translate(45vw, -2vh) rotate(-2deg); }
+  100% { transform: translate(-260px, 4vh) rotate(-6deg); }
+}
+.visitor-gift { position: absolute; top: 0; width: 64px; height: 64px; margin-left: -32px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.gift-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0,0,0,.22)); }
+.gift-lid { transform-box: fill-box; transform-origin: 0% 100%; transition: transform .6s cubic-bezier(.3,1.6,.5,1); }
+.visitor-gift.open .gift-lid { transform: translate(-6px, -18px) rotate(-28deg); }
+.visitor-gift.open .gift-svg { animation: cb-shake .5s ease; }
+@keyframes cb-shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.visitor-gift.drop:hover .gift-svg { transform: scale(1.08); }
+.visitor-card { position: absolute; top: calc(58vh - 196px); width: 320px; pointer-events: auto; display: flex; gap: 12px; align-items: flex-start; padding: 14px 34px 14px 14px; border-radius: 18px;
+  background: var(--surface, #fff); border: 1px solid var(--line, #e7e2dc); box-shadow: 0 24px 60px -18px rgba(20,16,30,.4); }
+.visitor-card > div { display: grid; gap: 4px; }
+.visitor-card small { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent, #b4182d); font-weight: 700; }
+.visitor-card b { font-size: .98rem; line-height: 1.4; }
+.visitor-card span:not(.visitor-emoji) { font-size: .84rem; color: var(--muted, #6b6560); font-style: italic; line-height: 1.4; }
+.visitor-emoji { font-size: 1.9rem; line-height: 1; }
+@media (max-width: 640px) { .visitor-card { width: calc(100vw - 32px); left: 16px !important; top: auto; bottom: 90px; } .visitor-santa { width: 170px; } }
+@media (prefers-reduced-motion: reduce) { .visitor { display: none; } }
+@media print { .celebration, .visitor { display: none !important; } }

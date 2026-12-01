@@ -6,7 +6,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { AuthProvider, useAuth } from './auth';
 import { LanguageProvider } from './i18n';
 import { SeasonProvider } from './lib/season';
-import SeasonEffects from './components/SeasonEffects';
+import Celebration from './components/Celebration';
 import AppLayout from './components/Layout';
 import AuthPage from './pages/AuthPage';
 import ForgotPage from './pages/ForgotPage';
@@ -56,7 +56,7 @@ export default function App() {
   return <MotionConfig reducedMotion="user">
     <LanguageProvider>
      <SeasonProvider>
-      <SeasonEffects />
+      <Celebration />
       <BrowserRouter>
         <ScrollReset />
         <AuthProvider>

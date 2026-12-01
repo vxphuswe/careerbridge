@@ -13,6 +13,7 @@ import { Stepper } from './OnboardingPage';
 import { Bar, CountUp, EASE } from '../lib/motion';
 import { RATING_LABELS } from '../lib/skillModel';
 import { LanguageSwitch, useLanguage } from '../i18n';
+import { celebrate } from '../components/Celebration';
 
 const levelName = (score, L) => L(...RATING_LABELS[(score >= 83 ? 5 : score >= 65 ? 4 : score >= 45 ? 3 : score >= 25 ? 2 : 1) - 1]);
 const PARTS = ['tech', 'soft'];
@@ -194,6 +195,10 @@ export default function AssessmentPage() {
       saved.clear(part);
       setProgress((x) => ({ ...x, [part]: null }));
       setResults((r) => ({ ...r, [part]: d }));
+      const avg = d.results.length ? Math.round(d.results.reduce((n, x) => n + x.score, 0) / d.results.length) : 0;
+      celebrate(avg >= 70
+        ? { icon: '🏆', big: true, title: L(`Xuất sắc! ${avg}/100`, `Excellent! ${avg}/100`), text: L('Bạn đang ở rất gần mục tiêu thực tập.', 'You are very close to internship level.') }
+        : { icon: part === 'tech' ? '🎉' : '🤝', title: L(`Hoàn thành ${part === 'tech' ? 'phần 1' : 'phần 2'}!`, `Part ${part === 'tech' ? 1 : 2} done!`), text: L('Đã có mốc để đo tiến bộ. Lộ trình được cập nhật theo kết quả.', 'Your baseline is set and the roadmap follows your results.') });
       setView({ name: 'result', part });
       fetchTest(part).catch(() => {}); // a fresh set of questions for the next attempt
       window.scrollTo({ top: 0, behavior: 'smooth' });

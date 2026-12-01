@@ -49,7 +49,7 @@ function Reindeer({ x, nose = false, delay = 0 }) {
   </g>;
 }
 
-function Santa() {
+export function Santa() {
   return <g>
     {/* reins */}
     <path d="M58 6 C40 4, 20 4, -4 -6" stroke="#e9d9b8" strokeWidth="0.9" fill="none" opacity=".8" />

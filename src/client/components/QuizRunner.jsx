@@ -69,9 +69,9 @@ export default function QuizRunner({ questions, onSubmit, busy = false, submitLa
     </AnimatePresence>
     {onSkipRest && !allDone && <div className="quiz-skip">
       {confirmSkip ? <div className="quiz-skip-confirm">
-        <span className="small">{answered >= 2 ? L(`Chấm điểm dựa trên ${answered} câu đã trả lời? Kỹ năng có dưới 2 câu trả lời sẽ giữ mức ước tính, bạn làm tiếp sau được.`, `Score the ${answered} answers so far? Skills with fewer than 2 answers keep their estimate; you can continue later.`) : L('Trả lời ít nhất vài câu để có thể chấm điểm.', 'Answer a few questions first so there is something to score.')}</span>
+        <span className="small">{answered >= 1 ? L(`Chấm điểm dựa trên ${answered} câu đã trả lời? Kỹ năng chưa có câu trả lời nào sẽ giữ mức cũ. Càng ít câu thì kết quả càng mang tính ước lượng.`, `Score the ${answered} answers so far? Skills with no answers keep their previous level. Fewer answers means a rougher estimate.`) : L('Trả lời ít nhất 1 câu để có thể chấm điểm.', 'Answer at least one question first.')}</span>
         <div className="row"><button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmSkip(false)}>{L('Làm tiếp', 'Keep going')}</button>
-          <button type="button" className="btn btn-secondary btn-sm" disabled={busy || answered < 2} onClick={() => onSkipRest(answers)}><FastForward size={14} /> {L('Bỏ qua & chấm điểm', 'Skip & score')}</button></div>
+          <button type="button" className="btn btn-secondary btn-sm" disabled={busy || answered < 1} onClick={() => onSkipRest(answers)}><FastForward size={14} /> {L('Bỏ qua & chấm điểm', 'Skip & score')}</button></div>
       </div> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmSkip(true)}><FastForward size={14} /> {L('Bỏ qua phần còn lại', 'Skip the rest')}</button>}
     </div>}
     <div className="quiz-nav">

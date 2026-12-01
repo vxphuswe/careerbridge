@@ -8,6 +8,7 @@ import { Notice } from '../components/ui';
 import { Brand } from '../components/Layout';
 import GoogleButton from '../components/GoogleButton';
 import AuthScene from '../components/AuthScene';
+import SeasonEffects from '../components/SeasonEffects';
 import { useSeason } from '../lib/season';
 import { LanguageSwitch, useLanguage } from '../i18n';
 import { EASE } from '../lib/motion';
@@ -37,6 +38,7 @@ export default function AuthPage() {
     } catch (err) { setError(t(err.message)); } finally { setBusy(false); }
   };
   return <div className="auth">
+    <SeasonEffects />
     <aside className="auth-side">
       <AuthScene />
       <Brand to="/login" />

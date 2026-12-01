@@ -10,6 +10,7 @@ import ChatPanel from '../components/Chat';
 import QuizRunner, { QuizReview } from '../components/QuizRunner';
 import { TimerModal } from '../components/tasks';
 import { ScoreRing } from '../components/charts';
+import { celebrate } from '../components/Celebration';
 import Markdown from '../components/Markdown';
 import { Bar, Collapse, EASE, spring } from '../lib/motion';
 import { formatMinutes } from '../lib/format';
@@ -49,7 +50,11 @@ function TopicReview({ topic, best, onSaved }) {
   };
   const submit = async (answers) => {
     setBusy(true);
-    try { const d = await api(`/quiz/topic/${topic.id}`, { method: 'POST', body: { answers, ids: quiz.questions.map((q) => q.id) } }); setResult(d); onSaved(d.state); }
+    try {
+      const d = await api(`/quiz/topic/${topic.id}`, { method: 'POST', body: { answers, ids: quiz.questions.map((q) => q.id) } });
+      setResult(d); onSaved(d.state);
+      if (d.percent >= 80) celebrate({ icon: d.percent === 100 ? '🏆' : '🌟', big: d.percent === 100, title: L(`${d.correct}/${d.total} câu đúng!`, `${d.correct}/${d.total} correct!`), text: d.percent === 100 ? L('Tuyệt đối! Bạn đã nắm chắc chủ đề này.', 'Perfect! You have mastered this topic.') : L('Rất tốt — bạn đã nắm chắc chủ đề này.', 'Great — you have got this topic.') });
+    }
     catch (err) { setError(t(err.message)); } finally { setBusy(false); }
   };
   return <Card className="review-card">
@@ -155,7 +160,10 @@ export default function LessonsPage() {
   const task = taskId ? plan.tasks.find((x) => x.id === taskId) : null;
   const completeTask = async () => {
     setTaskBusy(true);
-    try { const d = await api(`/plan/tasks/${task.id}/complete`, { method: 'PATCH' }); setPlan(d.state); } catch { /* keep the button */ } finally { setTaskBusy(false); }
+    try {
+      const d = await api(`/plan/tasks/${task.id}/complete`, { method: 'PATCH' }); setPlan(d.state);
+      celebrate({ icon: '✅', title: L('Xong nhiệm vụ hôm nay!', 'Today\'s task is done!'), text: L('+4 điểm minh chứng cho kỹ năng này.', '+4 evidence points for this skill.') });
+    } catch { /* keep the button */ } finally { setTaskBusy(false); }
   };
   const mark = async (id, value) => {
     setPlan({ ...plan, marks: { ...plan.marks, lessons: { ...done, [id]: value } } });
