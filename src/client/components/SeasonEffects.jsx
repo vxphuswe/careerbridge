@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useSeason } from '../lib/season';
+import SnowCanvas from './SnowCanvas';
 
 // Light falling particles for the current season: snow at Christmas, peach-blossom petals at Tết.
 // Purely decorative, never catches clicks, and stays off when the OS asks for reduced motion.
@@ -14,6 +15,7 @@ export default function SeasonEffects({ count = 18 }) {
     return { left: `${(r(1) * 100).toFixed(1)}%`, size: 6 + r(2) * 10, dur: 9 + r(3) * 10, delay: -(r(4) * 18), drift: `${(r(5) * 80 - 40).toFixed(0)}px`, spin: `${Math.round(r(6) * 360)}deg` };
   }), [count]);
   if (!season || reduce) return null;
+  if (season.id === 'christmas') return <SnowCanvas density={0.45} tone="light" className="season-snow" />;
   return <div className={`season-fx ${season.id}`} aria-hidden="true">
     {items.map((p, i) => <span key={i} style={{ left: p.left, width: p.size, height: p.size, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, '--drift': p.drift, '--spin': p.spin }}>
       {season.id === 'tet' ? <Petal /> : null}

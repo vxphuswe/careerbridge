@@ -13,6 +13,7 @@ import { firstName, formatDate, formatMinutes } from '../lib/format';
 import { useLanguage } from '../i18n';
 import { lessonLink } from '../lib/skillModel';
 import { useSeason } from '../lib/season';
+import HeroDecor from '../components/HeroDecor';
 
 
 function Feedback({ plan, refresh }) {
@@ -60,6 +61,7 @@ export default function DashboardPage() {
 
   return <Page>
     <motion.section className="hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
+      <HeroDecor />
       <div className="hero-text">
         <span className="hero-date"><CalendarDays size={13} /> {new Date().toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}{season && <b className="hero-season">{season.emoji} {L(...season.greeting)}</b>}</span>
         <h1>{greeting}{name ? `, ${name}` : ''}!</h1>

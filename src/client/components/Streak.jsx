@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Flame, Trophy } from 'lucide-react';
+import { Flame, Lock, Trophy } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { EASE } from '../lib/motion';
 
@@ -35,6 +35,16 @@ export default function StreakCard({ streak, compact = false }) {
     {!compact && next && <div className="streak-next">
       <div className="row between"><span className="tiny muted">{L(`Mốc tiếp theo: ${next} ngày`, `Next milestone: ${next} days`)}</span><span className="tiny muted num">{current}/{next}</span></div>
       <div className="bar"><motion.span initial={reduce ? false : { width: 0 }} animate={{ width: `${toNext}%` }} transition={{ duration: 0.8, ease: EASE }} style={{ background: 'linear-gradient(90deg, #f59e0b, #ef4444)' }} /></div>
+    </div>}
+    {!compact && <div className="streak-badges" aria-label={L('Huy hiệu chuỗi lửa', 'Streak badges')}>
+      {MILESTONES.map((m, i) => {
+        const got = best >= m;
+        return <motion.div key={m} className={`streak-badge ${got ? 'got' : ''} ${m === next ? 'next' : ''}`} title={got ? L(`Đã đạt ${m} ngày`, `${m} days reached`) : L(`Cần ${m} ngày liên tiếp`, `Needs ${m} days in a row`)}
+          initial={reduce ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.05, duration: 0.35, ease: EASE }}>
+          <span>{got ? <Flame size={15} /> : <Lock size={12} />}</span>
+          <small className="num">{m}{L(' ngày', 'd')}</small>
+        </motion.div>;
+      })}
     </div>}
   </div>;
 }
