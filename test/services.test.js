@@ -338,3 +338,16 @@ test('demo AI answers data questions with live charts and understands short form
   assert.match(demoReply([{ role: 'user', content: 'mk ko bt hom nay hoc j' }], ctx), /\[\[widget:today\]\]/);
   assert.match(demoReply([{ role: 'user', content: 'interveiw me' }], ctx), /Question 1\/5/);
 });
+
+test('skipping the rest scores only the answered questions', () => {
+  const t1 = buildTechTest(['REST APIs', 'Git & GitHub']);
+  const rest = t1.skills.find((s) => s.skill === 'REST APIs').questions;
+  const plan = Object.fromEntries(t1.skills.map((s) => [s.skill, s.questions.map((q) => q.id)]));
+  const answers = Object.fromEntries(rest.slice(0, 3).map((q) => [q.id, tokenOf(q.id, TECH_BY_ID.get(q.id).answer)]));
+  const r = gradeTech({ answers, plan, partial: true }, ['REST APIs', 'Git & GitHub']);
+  assert.equal(r.length, 1, 'Git has no answers, so it is not scored');
+  assert.equal(r[0].skill, 'REST APIs');
+  assert.equal(r[0].score, 95, 'three right answers out of three answered');
+  assert.equal(r[0].total, 3);
+  assert.equal(r[0].partial, true);
+});

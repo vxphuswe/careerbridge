@@ -72,7 +72,7 @@ router.get('/soft', async (req, res) => {
 router.post('/soft', async (req, res) => {
   const { db, user } = await load(req, res);
   if (!user) return undefined;
-  const { results, validity } = gradeSoft(req.body?.answers || {});
+  const { results, validity } = gradeSoft(req.body?.answers || {}, { partial: Boolean(req.body?.partial) });
   if (!results.length) return res.status(400).json({ message: 'Please answer the test before submitting.' });
   user.soft = user.soft || {};
   for (const r of results) user.soft[r.skill] = cleanSoftEntry(r.skill, { test: r }, user.soft[r.skill]);

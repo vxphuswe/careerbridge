@@ -52,13 +52,17 @@ export const levelFromScore = (score) => (score >= 83 ? 5 : score >= 65 ? 4 : sc
 
 // Formula scoring: right +w, wrong −w/3 (the expected gain from guessing among 4 options is 0),
 // "I don't know" 0. This rewards honesty and keeps lucky guesses from inflating the level.
-export function gradeTech({ answers = {}, plan = {} }, allowedSkills) {
+// partial = the student stopped early ("skip the rest"): each skill is scored only on the
+// questions actually answered ("I don't know" counts as answered); skills with fewer than 2
+// answers keep their previous level.
+export function gradeTech({ answers = {}, plan = {}, partial = false }, allowedSkills) {
   const allowed = new Set(allowedSkills);
   const results = [];
   for (const [skill, ids] of Object.entries(plan || {})) {
     if (!allowed.has(skill) || !Array.isArray(ids)) continue;
-    const qs = [...new Set(ids)].slice(0, 8).map((id) => TECH_BY_ID.get(String(id))).filter((q) => q && q.skills.includes(skill));
-    if (qs.length < MIN_QUESTIONS) continue;
+    const all = [...new Set(ids)].slice(0, 8).map((id) => TECH_BY_ID.get(String(id))).filter((q) => q && q.skills.includes(skill));
+    const qs = partial ? all.filter((q) => typeof answers[q.id] === 'string' && answers[q.id]) : all;
+    if (qs.length < (partial ? 2 : MIN_QUESTIONS)) continue;
     let raw = 0; let max = 0; let correct = 0; let wrong = 0; let unknown = 0;
     for (const q of qs) {
       const w = WEIGHT[q.d] || 1;
@@ -68,7 +72,7 @@ export function gradeTech({ answers = {}, plan = {} }, allowedSkills) {
     }
     const percent = Math.max(0, raw) / max;
     const score = Math.round(10 + 85 * percent);
-    results.push({ skill, score, level: levelFromScore(score), correct, wrong, unknown, total: qs.length, at: new Date().toISOString() });
+    results.push({ skill, score, level: levelFromScore(score), correct, wrong, unknown, total: qs.length, asked: all.length, partial: partial && qs.length < all.length, at: new Date().toISOString() });
   }
   return results;
 }
@@ -109,31 +113,31 @@ export function buildSoftTest() {
   return { items: [...sjt, ...tail], total: sjt.length + tail.length };
 }
 
-export function gradeSoft(answers = {}) {
+export function gradeSoft(answers = {}, { partial = false } = {}) {
   const per = Object.fromEntries(SOFT_NAMES.map((n) => [n, { sjt: 0, sjtMax: 0, freq: 0, freqMax: 0, answered: 0 }]));
   for (const item of SOFT_ITEMS) {
     const bucket = per[item.skill];
     const chosen = answers[item.id];
     if (item.kind === 'sjt') {
-      bucket.sjtMax += 3;
       const idx = item.options.findIndex((_, i) => token(item.id, i) === chosen);
-      if (idx >= 0) { bucket.sjt += item.options[idx].score; bucket.answered += 1; }
+      if (idx >= 0) { bucket.sjt += item.options[idx].score; bucket.answered += 1; bucket.sjtMax += 3; } else if (!partial) bucket.sjtMax += 3;
     } else {
-      bucket.freqMax += 3;
       const n = Number(chosen);
-      if (Number.isInteger(n) && n >= 0 && n <= 3) { bucket.freq += n; bucket.answered += 1; }
+      if (chosen !== undefined && chosen !== null && chosen !== '' && Number.isInteger(n) && n >= 0 && n <= 3) { bucket.freq += n; bucket.answered += 1; bucket.freqMax += 3; } else if (!partial) bucket.freqMax += 3;
     }
   }
   const agreed = VALIDITY_ITEMS.filter((v) => answers[v.id] === 'yes').length;
   const validity = agreed >= 2 ? 'low' : 'ok';
   const results = [];
   for (const [skill, b] of Object.entries(per)) {
-    if (b.answered < 3) continue; // not enough answers to say anything about this skill
+    if (b.answered < (partial ? 2 : 3)) continue; // not enough answers to say anything about this skill
     const sjt = b.sjtMax ? b.sjt / b.sjtMax : 0;
     const freq = b.freqMax ? b.freq / b.freqMax : 0;
-    let score = Math.round(100 * (0.65 * sjt + 0.35 * freq));
+    // After "skip the rest" a skill may only have one kind of answer: use what there is.
+    const wS = b.sjtMax ? 0.65 : 0; const wF = b.freqMax ? 0.35 : 0;
+    let score = Math.round((100 * (wS * sjt + wF * freq)) / (wS + wF || 1));
     if (validity === 'low') score = Math.max(0, score - 8);
-    results.push({ skill, score, sjt: Math.round(sjt * 100), freq: Math.round(freq * 100), validity, at: new Date().toISOString() });
+    results.push({ skill, score, sjt: Math.round(sjt * 100), freq: Math.round(freq * 100), validity, answered: b.answered, at: new Date().toISOString() });
   }
   return { results, validity };
 }

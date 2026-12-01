@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, FastForward, XCircle } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { EASE } from '../lib/motion';
 
@@ -8,10 +8,14 @@ const DIFF = { 1: ['Dễ', 'Easy'], 2: ['Vừa', 'Medium'], 3: ['Khó', 'Hard'] 
 
 // One question per screen, keyboard friendly (1–5 to choose, ←/→ to move), auto-advances after a pick.
 // questions: [{ id, q, options: [{ id, text }], d?, chip?, section? }]
-export default function QuizRunner({ questions, onSubmit, busy = false, submitLabel, allowSkip = false }) {
+// initialAnswers / initialIndex resume a test that was left half-way; onProgress is called after
+// every change so the caller can save it. onSkipRest grades only what has been answered so far.
+export default function QuizRunner({ questions, onSubmit, busy = false, submitLabel, allowSkip = false, initialAnswers = null, initialIndex = 0, onProgress = null, onSkipRest = null }) {
   const { L } = useLanguage();
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [index, setIndex] = useState(() => Math.min(Math.max(0, initialIndex || 0), Math.max(0, questions.length - 1)));
+  const [answers, setAnswers] = useState(() => initialAnswers || {});
+  const [confirmSkip, setConfirmSkip] = useState(false);
+  useEffect(() => { onProgress?.(answers, index); }, [answers, index]); // eslint-disable-line react-hooks/exhaustive-deps
   const q = questions[index];
   const answered = Object.keys(answers).length;
   const last = index === questions.length - 1;
@@ -63,6 +67,13 @@ export default function QuizRunner({ questions, onSubmit, busy = false, submitLa
         </div>
       </motion.div>
     </AnimatePresence>
+    {onSkipRest && !allDone && <div className="quiz-skip">
+      {confirmSkip ? <div className="quiz-skip-confirm">
+        <span className="small">{answered >= 2 ? L(`Chấm điểm dựa trên ${answered} câu đã trả lời? Kỹ năng có dưới 2 câu trả lời sẽ giữ mức ước tính, bạn làm tiếp sau được.`, `Score the ${answered} answers so far? Skills with fewer than 2 answers keep their estimate; you can continue later.`) : L('Trả lời ít nhất vài câu để có thể chấm điểm.', 'Answer a few questions first so there is something to score.')}</span>
+        <div className="row"><button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmSkip(false)}>{L('Làm tiếp', 'Keep going')}</button>
+          <button type="button" className="btn btn-secondary btn-sm" disabled={busy || answered < 2} onClick={() => onSkipRest(answers)}><FastForward size={14} /> {L('Bỏ qua & chấm điểm', 'Skip & score')}</button></div>
+      </div> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmSkip(true)}><FastForward size={14} /> {L('Bỏ qua phần còn lại', 'Skip the rest')}</button>}
+    </div>}
     <div className="quiz-nav">
       <button type="button" className="btn btn-ghost" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}><ArrowLeft size={15} /> {L('Câu trước', 'Back')}</button>
       <span className="tiny muted num">{L(`Đã trả lời ${answered}/${questions.length}`, `${answered}/${questions.length} answered`)}</span>
