@@ -5,6 +5,8 @@ import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import { LanguageProvider } from './i18n';
+import { SeasonProvider } from './lib/season';
+import SeasonEffects from './components/SeasonEffects';
 import AppLayout from './components/Layout';
 import AuthPage from './pages/AuthPage';
 import ForgotPage from './pages/ForgotPage';
@@ -53,6 +55,8 @@ function GuestOnly({ children }) {
 export default function App() {
   return <MotionConfig reducedMotion="user">
     <LanguageProvider>
+     <SeasonProvider>
+      <SeasonEffects />
       <BrowserRouter>
         <ScrollReset />
         <AuthProvider>
@@ -80,6 +84,7 @@ export default function App() {
           </Routes>
         </AuthProvider>
       </BrowserRouter>
+     </SeasonProvider>
     </LanguageProvider>
   </MotionConfig>;
 }

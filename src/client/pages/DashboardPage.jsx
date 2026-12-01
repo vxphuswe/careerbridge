@@ -12,6 +12,7 @@ import { Bar, CountUp, EASE } from '../lib/motion';
 import { firstName, formatDate, formatMinutes } from '../lib/format';
 import { useLanguage } from '../i18n';
 import { lessonLink } from '../lib/skillModel';
+import { useSeason } from '../lib/season';
 
 
 function Feedback({ plan, refresh }) {
@@ -31,6 +32,7 @@ export default function DashboardPage() {
   const { plan, loading, error, refresh } = usePlan();
   const { L, t, pick, lang } = useLanguage();
   const navigate = useNavigate();
+  const { season } = useSeason();
   if (loading) return <PageLoader />;
   if (error || !plan) return <ErrorState message={error} onRetry={() => refresh().catch(() => {})} />;
   const { progress, todayTasks, profile, overview, analysis, stage, streak, schedule } = plan;
@@ -59,7 +61,7 @@ export default function DashboardPage() {
   return <Page>
     <motion.section className="hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
       <div className="hero-text">
-        <span className="hero-date"><CalendarDays size={13} /> {new Date().toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        <span className="hero-date"><CalendarDays size={13} /> {new Date().toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}{season && <b className="hero-season">{season.emoji} {L(...season.greeting)}</b>}</span>
         <h1>{greeting}{name ? `, ${name}` : ''}!</h1>
         <p>{allDone ? L('Bạn đã xong việc hôm nay. Làm thêm một bài ôn tập hoặc nghỉ ngơi nhé.', 'You are done for today. Take a review quiz or rest.')
           : L(`Hôm nay còn ${formatMinutes(remaining, lang)} luyện tập${daysLeft !== null ? `, còn ${daysLeft} ngày đến hạn nộp hồ sơ` : ''}. Mỗi ngày một chút là đủ.`, `${formatMinutes(remaining, lang)} of practice left today${daysLeft !== null ? `, ${daysLeft} days until you apply` : ''}. A little each day is enough.`)}</p>

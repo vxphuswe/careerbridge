@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CalendarClock, CalendarDays, Flame, KeyRound, Languages, LockKeyhole, LogOut, Mail, Save, ShieldCheck, Trash2, UserRound, Undo2 } from 'lucide-react';
+import { CalendarClock, CalendarDays, Flame, KeyRound, Languages, Palette, LockKeyhole, LogOut, Mail, Save, ShieldCheck, Trash2, UserRound, Undo2 } from 'lucide-react';
 import { useAuth } from '../auth';
 import { api } from '../lib/api';
 import { usePlan } from '../hooks';
@@ -10,6 +10,18 @@ import { AboutFields, TimeFields, scheduleValid, toForm } from '../components/Pr
 import { formatDate, getInitials } from '../lib/format';
 import { EASE } from '../lib/motion';
 import { LanguageSwitch, useLanguage } from '../i18n';
+import { SEASONS, seasonFor, useSeason } from '../lib/season';
+
+// Seasonal look: automatic by date (Christmas in December, Tết around the Lunar New Year), or fixed.
+function SeasonCard() {
+  const { L } = useLanguage();
+  const { choice, setChoice } = useSeason();
+  const today = seasonFor(new Date());
+  return <Card>
+    <CardHead icon={Palette} tone="wine" title={L('Giao diện theo mùa', 'Seasonal theme')} sub={L(`Tự động đổi theo sự kiện: Giáng sinh (tháng 12), Tết (3 tuần trước đến 1 tuần sau Tết).${today ? ` Hiện tại: ${today.emoji} ${today.name[0]}.` : ''}`, `Changes by itself for events: Christmas (December), Tết (3 weeks before to 1 week after).${today ? ` Now: ${today.emoji} ${today.name[1]}.` : ''}`)} />
+    <Segmented value={choice} onChange={setChoice} options={[{ value: 'auto', label: L('Tự động', 'Auto') }, ...SEASONS.map((s) => ({ value: s.id, label: `${s.emoji} ${L(...s.name)}` })), { value: 'off', label: L('Tắt', 'Off') }]} />
+  </Card>;
+}
 
 function AccountTab({ user, onSignOut, onDelete }) {
   const { L, t } = useLanguage();
@@ -36,6 +48,7 @@ function AccountTab({ user, onSignOut, onDelete }) {
         <CardHead icon={Languages} tone="navy" title={L('Ngôn ngữ giao diện', 'Interface language')} actions={<LanguageSwitch />} />
         <p className="small muted">{L('AI Coach trả lời theo ngôn ngữ của câu hỏi.', 'AI Coach replies in the language you write in.')}</p>
       </Card>
+      <SeasonCard />
       <Card>
         <CardHead icon={ShieldCheck} tone="ok" title={L('Quyền riêng tư & dữ liệu', 'Privacy & data')} />
         <ul className="list-check small">
