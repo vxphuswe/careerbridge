@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js / Vercel
+.next/
+out/
+.vercel/
+next-env.d.ts
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local demo data (contains user accounts)
+data/
+
+# Logs, OS, editor, temp
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+*.tmp
+*.temp
+coverage/
